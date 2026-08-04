@@ -1,0 +1,18 @@
+// common 모듈: Boot 애플리케이션이 아니므로 boot 플러그인을 적용하지 않는다.
+// 패키지별 역할:
+//  - event/     : 서비스 간 카프카 메시지 계약 (순수 자바 — 의존성 없음)
+//  - exception/ : BusinessException, ErrorCode (순수 자바 — 프레임워크 비의존)
+//  - api/       : ApiResponse, GlobalExceptionHandler (spring-web 필요)
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // api/ 패키지(공통 응답, 예외 핸들러)가 사용 —
+    // GlobalExceptionHandler 의 시그니처(ResponseEntity)가 외부에 노출되므로 api 스코프
+    api 'org.springframework:spring-web'
+    // MethodArgumentNotValidException 의 부모(BindException)가 spring-context 에 있다
+    implementation 'org.springframework:spring-context'
+
+    implementation 'org.slf4j:slf4j-api'   // @Slf4j 로깅용
+}

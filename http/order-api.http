@@ -1,0 +1,39 @@
+### IntelliJ HTTP Client 실습 파일
+### order-service(8080)가 떠 있는 상태에서 위에서부터 순서대로 실행해보세요.
+
+### 1. 주문 생성 (일반 금액 → 취소 성공 시나리오용)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "productName": "카프카 완벽 가이드",
+  "amount": 35000
+}
+
+### 2. 주문 생성 (100만 원 이상 → 취소 실패/보상 시나리오용)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "productName": "맥북 프로 M4",
+  "amount": 3200000
+}
+
+### 3. 전체 주문 조회
+GET http://localhost:8080/api/orders
+
+### 4. 주문 취소 요청 — 1번 주문 (성공 시나리오)
+# 응답은 202 Accepted + CANCEL_REQUESTED.
+# 잠시 후 5번으로 조회하면 CANCELED 로 바뀌어 있다.
+POST http://localhost:8080/api/orders/1/cancel
+
+### 5. 1번 주문 상태 확인 → CANCELED 기대
+GET http://localhost:8080/api/orders/1
+
+### 6. 주문 취소 요청 — 2번 주문 (실패/보상 시나리오)
+# 결제 서비스가 실패 이벤트를 발행하고,
+# 주문 서비스가 보상 트랜잭션으로 ORDERED 로 되돌린다.
+POST http://localhost:8080/api/orders/2/cancel
+
+### 7. 2번 주문 상태 확인 → (보상 후) 다시 ORDERED 기대
+GET http://localhost:8080/api/orders/2

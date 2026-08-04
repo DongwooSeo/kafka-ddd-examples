@@ -1,0 +1,15 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':common')                                   // 공유 메시지 계약
+
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    // ★ Boot 4부터는 spring-kafka 단독이 아니라 스타터를 써야 자동구성(KafkaTemplate 등)이 활성화된다
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-kafka-test'
+}

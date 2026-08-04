@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-service
+
+  # ----- 수업용 인메모리 DB (H2) -----
+  datasource:
+    url: jdbc:h2:mem:orderdb
+    driver-class-name: org.h2.Driver
+    username: sa
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # 수업용: 기동 시 스키마 자동 생성
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true           # http://localhost:8080/h2-console 에서 DB 확인 가능
+
+  # ----- 카프카 설정 -----
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      # 키: 문자열(orderId), 값: JSON 직렬화
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # acks=all : 리더 + 팔로워 복제까지 확인 후 성공 응답 (가장 안전)
+      acks: all
+
+    consumer:
+      # 컨슈머 그룹: 같은 그룹끼리 파티션을 나눠 가진다
+      group-id: order-service
+      # 처음 구독할 때 어디서부터 읽을지: earliest = 토픽의 처음부터
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        # ★ JSON 역직렬화 보안장치: 신뢰할 수 있는 패키지의 클래스만 역직렬화 허용
+        spring.json.trusted.packages: "com.growmighty.lectures.firstday.common.event"
+
+logging:
+  level:
+    com.growmighty.lectures.firstday: debug

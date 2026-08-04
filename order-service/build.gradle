@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':common')                                   // 공유 메시지 계약
+
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // ★ Boot 4부터는 spring-kafka 단독이 아니라 스타터를 써야 자동구성(KafkaTemplate 등)이 활성화된다
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+
+    runtimeOnly 'com.h2database:h2'                                     // 수업용 인메모리 DB
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-kafka-test' // EmbeddedKafka 테스트용
+    testImplementation 'org.awaitility:awaitility'                      // 비동기 결과 대기/검증
+}

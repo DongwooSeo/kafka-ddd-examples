@@ -1,0 +1,5 @@
+rootProject.name = 'kafka-ddd-examples'
+
+include 'common'          // 서비스 간 공유하는 이벤트/토픽 정의 (Published Language)
+include 'order-service'   // 주문 서비스: 사가 오케스트레이터 역할
+include 'payment-service' // 결제 서비스: 결제 취소 커맨드를 처리하는 참여자

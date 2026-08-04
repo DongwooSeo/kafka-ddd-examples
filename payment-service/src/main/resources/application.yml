@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: payment-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+
+    consumer:
+      # ★ 주문 서비스와 "다른" 그룹 ID — 서비스마다 독립적으로 메시지를 소비한다.
+      #   같은 토픽이라도 그룹이 다르면 각 그룹이 전체 메시지를 다 받는다.
+      group-id: payment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.growmighty.lectures.firstday.common.event"
+
+logging:
+  level:
+    com.growmighty.lectures.firstday: debug
